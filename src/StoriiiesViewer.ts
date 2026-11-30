@@ -25,7 +25,7 @@ import { IIIFSaysThisIsHTML, nl2br, sanitiseHTML } from "./utils";
  * @property {boolean} showCreditSlide - Whether to show the final credit slide (default: true)
  * @property {boolean} disablePanAndZoom - Whether to disable user panning and zooming (default: false)
  * @property {string} pointOfInterestSvgUrl - URL for a custom SVG to use for points of interest (default: a ring with a dot in the middle)
- * @property {boolean} showFullscreenButton - Whether to show a button to toggle fullscreen (default: false)
+ * @property {boolean} showFullscreenButton - Whether to show a button to toggle fullscreen. If not set, the page URL can turn it on with the `storiiies-fullscreen=true` query parameter (default: false)
  */
 export interface StoriiiesViewerConfig {
   container: HTMLElement | Element | string | null;
@@ -113,6 +113,8 @@ export default class StoriiiesViewer {
     "poi-svg-default-err": ["error", "Failed to parse default POI SVG"],
     "fullscreen-err": ["warn", "Unable to enter fullscreen"],
   };
+  /** URL query parameter that can enable the fullscreen button (only if `showFullscreenButton` config option is not `false`) */
+  static #fullscreenUrlParam: string = "storiiies-fullscreen";
   /** Index representing the number of StoriiiesViewer instances in the current scope */
   static #instanceCounter: number = 0;
   /** The normalised reference to the container where this instance is mounted
@@ -127,7 +129,8 @@ export default class StoriiiesViewer {
   public manifestUrl: string;
   /** Whether to disable panning and scrolling */
   public disablePanAndZoom: boolean = false;
-  /** Whether to show the fullscreen toggle button. Defaults to false, can be overriden in StoriiiesViewerConfig
+  /** Whether the fullscreen toggle button is enabled, after taking the `storiiies-fullscreen` URL query parameter into account\
+   * Defaults to false. Set in StoriiiesViewerConfig, which takes precedence over the URL
    * @readonly
    */
   public showFullscreenButton: boolean = false;
@@ -262,7 +265,11 @@ export default class StoriiiesViewer {
 
     this.pointOfInterestSvgUrl = config.pointOfInterestSvgUrl;
 
-    this.showFullscreenButton = config.showFullscreenButton ?? false;
+    // Page config wins; otherwise the page URL can turn the button on
+    this.showFullscreenButton =
+      config.showFullscreenButton ??
+      this.#getBooleanUrlParam(StoriiiesViewer.#fullscreenUrlParam) ??
+      false;
 
     // Throw if the required config is missing and halt instantiation
     if (!this.containerElement || !this.manifestUrl) {
@@ -312,6 +319,20 @@ export default class StoriiiesViewer {
     // Add "/info.json" to the end of the serviceID
     // replacing trailing slash and/or info.json if present
     return serviceID.replace(/\/?(?:info\.json)?$/, "/info.json");
+  }
+
+  /**
+   * Read a boolean option from the page URL's query string\
+   * Returns undefined when the parameter is absent or isn't "true" or "false",
+   * so callers can fall back to another value
+   */
+  #getBooleanUrlParam(name: string): boolean | undefined {
+    const value = new URLSearchParams(window.location.search).get(name);
+
+    if (value === "true") return true;
+    if (value === "false") return false;
+
+    return undefined;
   }
 
   /**

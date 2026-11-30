@@ -104,6 +104,19 @@ If you're embedding StoriiiesViewer in an `<iframe>`, the iframe must allow full
 <iframe src="https://path-to-your-viewer-page" allow="fullscreen"></iframe>
 ```
 
+#### Turning on the button with a URL parameter
+
+If the `showFullscreenButton` option isn't set, the button can also be turned on by adding `storiiies-fullscreen=true` to the query string of the page's URL. This is useful when embedding someone else's viewer page in an `<iframe>`, where you can change the URL but not the code:
+
+```HTML
+<iframe src="https://path-to-your-viewer-page?storiiies-fullscreen=true" allow="fullscreen"></iframe>
+```
+
+The `showFullscreenButton` option always takes precedence over the URL. If you don't want the URL parameter to have any effect on your page, set `showFullscreenButton: false`.
+
+> [!NOTE]<br>
+> If your page loads StoriiiesViewer from a CDN using `@latest`, it will start honouring this URL parameter as soon as a version with this feature is released, without any changes on your part.
+
 ### Using a custom "point of interest" SVG
 
 You may provide a custom SVG graphic to use with points of interest.
