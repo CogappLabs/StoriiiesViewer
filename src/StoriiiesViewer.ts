@@ -28,6 +28,7 @@ import { IIIFSaysThisIsHTML, nl2br, sanitiseHTML } from "./utils";
  * @property {string[]} embedOrigins - URL prefixes a `text/html` Video body may load in an iframe. End each with a `/` so the host can't be extended (default: YouTube's privacy-enhanced embed URL)
  * @property {InfoPosition} infoPosition - Corner the info area sits in on wide viewers, so it can be kept off the subject of the image (default: "top-left"). Narrow viewers always show it below the image
  * @property {boolean} regionMarkers - Show a clickable circle at the centre of each region annotation. Hidden while the info area is hidden (default: false)
+ * @property {number} regionPadding - Margin added around a region when zooming to it, as a fraction of the region's size on each side, so the subject isn't flush with the viewer edge (default: 0)
  */
 export interface StoriiiesViewerConfig {
   container: HTMLElement | Element | string | null;
@@ -40,6 +41,7 @@ export interface StoriiiesViewerConfig {
   embedOrigins?: string[];
   infoPosition?: InfoPosition;
   regionMarkers?: boolean;
+  regionPadding?: number;
 }
 
 const INFO_POSITIONS = [
@@ -142,6 +144,10 @@ export default class StoriiiesViewer {
       "Initial annotation is out of range, starting from the beginning",
     ],
     "bad-info-position": ["warn", "Unknown infoPosition, using top-left"],
+    "bad-region-padding": [
+      "warn",
+      "regionPadding must be a number of 0 or more, using 0",
+    ],
     "embed-blocked": [
       "warn",
       "Video embed URL doesn't match embedOrigins, so it wasn't shown",
@@ -228,6 +234,10 @@ export default class StoriiiesViewer {
    * @readonly
    */
   public regionMarkers: boolean = false;
+  /** Margin around a region when zooming to it, as a fraction of its size on each side
+   * @readonly
+   */
+  public regionPadding: number = 0;
   /** Graphic used for the point of interest markers
    * @readonly
    */
@@ -315,6 +325,13 @@ export default class StoriiiesViewer {
     this.useUrlHash = config.useUrlHash ?? false;
 
     this.regionMarkers = config.regionMarkers ?? false;
+
+    const padding = config.regionPadding ?? 0;
+    if (Number.isFinite(padding) && padding >= 0) {
+      this.regionPadding = padding;
+    } else {
+      this.#logger("bad-region-padding");
+    }
 
     this.embedOrigins = config.embedOrigins ?? [
       "https://www.youtube-nocookie.com/embed/",
@@ -866,6 +883,15 @@ export default class StoriiiesViewer {
         this.viewer.container.clientWidth >= 640
       ) {
         region = this.#offSetRegionByInfoArea(region);
+      } else if (!isPointOfInterest && this.regionPadding > 0) {
+        const padX = region.width * this.regionPadding;
+        const padY = region.height * this.regionPadding;
+        region = new OpenSeadragon.Rect(
+          region.x - padX,
+          region.y - padY,
+          region.width + padX * 2,
+          region.height + padY * 2,
+        );
       }
 
       this.viewer.viewport.fitBoundsWithConstraints(

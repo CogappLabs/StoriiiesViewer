@@ -124,6 +124,18 @@ const myViewer = new StoriiiesViewer({
 });
 ```
 
+### Region padding
+
+The viewer zooms each region annotation to fill the viewer, so the region's edges sit on the viewer's edges. Pass `regionPadding` to leave a margin: it is a fraction of the region's width and height added on each side. `0.15` adds 15% each side, so a region fills about three quarters of the zoomed view. Points of interest aren't affected.
+
+```js
+const myViewer = new StoriiiesViewer({
+  container: "#storiiies-viewer",
+  manifestUrl: "https://path-to-your-storiiies-manifest",
+  regionPadding: 0.15,
+});
+```
+
 ### Opening on a specific annotation
 
 Pass `initialAnnotationIndex` (0-based) to open the viewer on an annotation instead of the title slide. It is applied once the image has loaded, without animating. A value outside the range of annotations logs a warning and the viewer starts on the title slide.
