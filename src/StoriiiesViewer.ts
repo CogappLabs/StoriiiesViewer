@@ -841,6 +841,62 @@ export default class StoriiiesViewer {
   }
 
   /**
+   * Viewport bounds that put a region in the part of the viewer the info area
+   * leaves free: the column beside it or the band above or below it,
+   * whichever lets the region be shown larger
+   * @param region - in image coordinates
+   * @returns OpenSeadragon.Rect in viewport coordinates, with the viewer's aspect ratio
+   */
+  #boundsClearOfInfoArea(region: OpenSeadragon.Rect): OpenSeadragon.Rect {
+    const viewerWidth = this.viewer.container.clientWidth;
+    const viewerHeight = this.viewer.container.clientHeight;
+    const infoInset = this.containerElement
+      ? parseFloat(
+          getComputedStyle(this.containerElement).getPropertyValue(
+            "--storiiies-viewer-outer-spacing",
+          ),
+        ) || 0
+      : 0;
+    const blockedWidth = this.infoAreaElement.offsetWidth + infoInset;
+    const blockedHeight = this.infoAreaElement.offsetHeight + infoInset;
+    const onRight = this.infoPosition.endsWith("right");
+    const onTop = this.infoPosition.startsWith("top");
+
+    // Free areas in viewer pixels, as [left, top, width, height]
+    const beside = [
+      onRight ? 0 : blockedWidth,
+      0,
+      viewerWidth - blockedWidth,
+      viewerHeight,
+    ];
+    const clear = [
+      0,
+      onTop ? blockedHeight : 0,
+      viewerWidth,
+      viewerHeight - blockedHeight,
+    ];
+    // Pixels per image pixel if the region fills each free area
+    const scaleIn = ([, , w, h]: number[]) =>
+      Math.min(w / region.width, h / region.height);
+    const area = scaleIn(beside) >= scaleIn(clear) ? beside : clear;
+    const scale = scaleIn(area);
+    if (!(scale > 0)) {
+      return this.viewer.viewport.imageToViewportRectangle(region);
+    }
+
+    // Image-space bounds of the whole viewer that put the region's centre at the free area's centre
+    const [left, top, width, height] = area;
+    const centreX = region.x + region.width / 2;
+    const centreY = region.y + region.height / 2;
+    return this.viewer.viewport.imageToViewportRectangle(
+      centreX - (left + width / 2) / scale,
+      centreY - (top + height / 2) / scale,
+      viewerWidth / scale,
+      viewerHeight / scale,
+    );
+  }
+
+  /**
    * Update the viewer
    */
   #updateViewer() {
@@ -894,8 +950,14 @@ export default class StoriiiesViewer {
         );
       }
 
+      const clearOfInfoArea =
+        !isPointOfInterest &&
+        this.showInfoArea &&
+        this.viewer.container.clientWidth >= 640;
       this.viewer.viewport.fitBoundsWithConstraints(
-        this.viewer.viewport.imageToViewportRectangle(region),
+        clearOfInfoArea
+          ? this.#boundsClearOfInfoArea(region)
+          : this.viewer.viewport.imageToViewportRectangle(region),
         immediately,
       );
     } else {
