@@ -432,7 +432,7 @@ export default class StoriiiesViewer {
           RETURN_DOM_FRAGMENT: true,
         });
 
-        const svgElement = sanitized.querySelector("svg");
+        const svgElement = sanitized?.querySelector("svg");
 
         if (!svgElement) {
           this.#logger("poi-svg-invalid", true);
