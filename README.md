@@ -33,6 +33,9 @@ You can include the JavaScript and CSS in the HTML like so, using the [unpkg CDN
 
 Or you could save these files and serve them locally if you prefer.
 
+> [!NOTE]<br>
+> `@latest` always loads the newest release, so your page will pick up new versions as soon as they're published. If you'd rather choose when to upgrade, replace `@latest` with a specific version number, e.g. `@3.1.2`.
+
 Including the JavaScript file this way will make `StoriiiesViewer` available globally in JavaScript.
 
 #### Using a bundler
@@ -60,6 +63,31 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 ```
 
+### Using the hosted viewer
+
+If you don't want to host StoriiiesViewer yourself, Cogapp runs an instance at <https://storiiies.cogapp.com/view>. It always uses the latest release of StoriiiesViewer.
+
+Choose which story it shows in one of two ways:
+
+- **A Storiiies Editor shortcode** (see [Compatibility with Storiiies Editor](#compatibility-with-storiiies-editor)), added to the path: <https://storiiies.cogapp.com/view/7e4va>. The story's title can follow the shortcode, as in the editor's links, but isn't needed.
+- **Any compatible manifest**, using the `manifest` query parameter: `https://storiiies.cogapp.com/view?manifest=https://path-to-your-storiiies-manifest`
+
+#### Embedding with an iframe
+
+To embed a story in another page, use the hosted viewer's URL (or the URL of your own page running StoriiiesViewer) in an `<iframe>`:
+
+```HTML
+<iframe
+  src="https://storiiies.cogapp.com/view/7e4va"
+  title="A Sunday on La Grande Jatte — 1884"
+  width="100%"
+  height="600"
+  allow="fullscreen"
+></iframe>
+```
+
+`allow="fullscreen"` lets the viewer go fullscreen from inside the iframe. Without it, browsers block fullscreen and the [fullscreen button](#showing-a-fullscreen-button) isn't shown.
+
 ## Customisation
 
 To customise of appearance of StoriiiesViewer you have a few options:
@@ -81,6 +109,22 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 ```
+
+### Showing a fullscreen button
+
+If you want to let users view the whole viewer (image, annotations and controls) in fullscreen, you can pass the `showFullscreenButton` option when initializing the viewer. This is off by default.
+
+```js
+document.addEventListener("DOMContentLoaded", () => {
+  const myViewer = new StoriiiesViewer({
+    container: "#storiiies-viewer",
+    manifestUrl: "https://path-to-your-storiiies-manifest",
+    showFullscreenButton: true, // Adds a button to enter and exit fullscreen
+  });
+});
+```
+
+The button is only shown in browsers that allow elements to be made fullscreen, so it won't appear on some mobile browsers (such as Safari on iPhone, at time of writing). It also won't appear when the viewer is inside an `<iframe>` that doesn't allow fullscreen (see [Embedding with an iframe](#embedding-with-an-iframe)).
 
 ### Using a custom "point of interest" SVG
 
@@ -132,7 +176,7 @@ StoriiiesViewer has no required fields (aside from those required by the present
 
 Cogapp maintains a free-to-use editor for Storiiies at [storiiies-editor.cogapp.com](https://storiiies-editor.cogapp.com/). To use a compatible v3 manifest for your story, append the short alphanumeric code from the "view and share" link to a base URL of `https://manifest.storiiies-editor.cogapp.com/v3/`
 
-For example, for the link <https://storiiies.cogapp.com/viewer/7e4va/A-Sunday-on-La-Grande-Jatte-1884> use a manifest URL of <https://manifest.storiiies-editor.cogapp.com/v3/7e4va>
+For example, for the link <https://storiiies.cogapp.com/view/7e4va/A-Sunday-on-La-Grande-Jatte-1884> use a manifest URL of <https://manifest.storiiies-editor.cogapp.com/v3/7e4va>
 
 ## Local development
 
