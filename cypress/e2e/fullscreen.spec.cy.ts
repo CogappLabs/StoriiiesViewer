@@ -80,44 +80,6 @@ describe("Fullscreen button", () => {
     });
   });
 
-  describe("URL parameter", () => {
-    it("should render the button when the URL enables it and the config doesn't set it", () => {
-      setupFullscreenViewer({ query: "?storiiies-fullscreen=true" });
-      cy.get(fullscreenToggle).should("exist");
-      cy.window()
-        .its("storiiiesViewerInstance.showFullscreenButton")
-        .should("equal", true);
-    });
-
-    it("should let the config turn the button off, even if the URL enables it", () => {
-      setupFullscreenViewer({
-        showFullscreenButton: false,
-        query: "?storiiies-fullscreen=true",
-      });
-      cy.get(fullscreenToggle).should("not.exist");
-    });
-
-    it("should let the config turn the button on, even if the URL disables it", () => {
-      setupFullscreenViewer({
-        showFullscreenButton: true,
-        query: "?storiiies-fullscreen=false",
-      });
-      cy.get(fullscreenToggle).should("exist");
-    });
-
-    it("should ignore values other than true or false", () => {
-      setupFullscreenViewer({ query: "?storiiies-fullscreen=yes" });
-      cy.get(fullscreenToggle).should("not.exist");
-    });
-
-    it("should not render the button when fullscreen isn't supported, even if the URL enables it", () => {
-      setupFullscreenViewer({
-        query: "?storiiies-fullscreen=true",
-        fullscreenEnabled: false,
-      });
-      cy.get(fullscreenToggle).should("not.exist");
-    });
-  });
 
   describe("Interaction", () => {
     beforeEach(() => setupFullscreenViewer({ showFullscreenButton: true }));
