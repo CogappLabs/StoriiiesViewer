@@ -1,8 +1,6 @@
 type SetupOptions = {
   showFullscreenButton?: boolean;
   fullscreenEnabled?: boolean;
-  /** Query string for the test page's URL, e.g. "?storiiies-fullscreen=true" */
-  query?: string;
 };
 
 const fullscreenToggle = ".storiiies-viewer__fullscreen-toggle";
@@ -10,9 +8,8 @@ const fullscreenToggle = ".storiiies-viewer__fullscreen-toggle";
 function setupFullscreenViewer({
   showFullscreenButton,
   fullscreenEnabled = true,
-  query = "",
 }: SetupOptions = {}) {
-  cy.visit(`/${query}`).then((window) => {
+  cy.visit("/").then((window) => {
     cy.document().then((document) => {
       const container = document.querySelector("#viewer");
       if (!window.StoriiiesViewer) return;
@@ -80,7 +77,6 @@ describe("Fullscreen button", () => {
     });
   });
 
-
   describe("Interaction", () => {
     beforeEach(() => setupFullscreenViewer({ showFullscreenButton: true }));
 
@@ -134,6 +130,18 @@ describe("Fullscreen button", () => {
       cy.get("#viewer")
         .invoke("attr", "data-status")
         .should("contain", "fullscreen-err");
+    });
+
+    it("should warn if the browser fails to exit fullscreen", () => {
+      cy.document().then((document) => {
+        cy.stub(document, "exitFullscreen").rejects(new Error("Failed"));
+      });
+      simulateFullscreenChange((document) => document.querySelector("#viewer"));
+
+      cy.get(fullscreenToggle).click();
+      cy.get("#viewer")
+        .invoke("attr", "data-status")
+        .should("contain", "fullscreen-exit-err");
     });
   });
 });

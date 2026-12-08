@@ -112,6 +112,7 @@ export default class StoriiiesViewer {
     "poi-svg-invalid": ["error", "Fetched content is not a valid SVG"],
     "poi-svg-default-err": ["error", "Failed to parse default POI SVG"],
     "fullscreen-err": ["warn", "Unable to enter fullscreen"],
+    "fullscreen-exit-err": ["warn", "Unable to exit fullscreen"],
   };
   /** Index representing the number of StoriiiesViewer instances in the current scope */
   static #instanceCounter: number = 0;
@@ -127,8 +128,7 @@ export default class StoriiiesViewer {
   public manifestUrl: string;
   /** Whether to disable panning and scrolling */
   public disablePanAndZoom: boolean = false;
-  /** Whether the fullscreen toggle button is enabled
-   */
+  /** Whether to show the fullscreen toggle button */
   public showFullscreenButton: boolean = false;
   /** ID used for creating id attributes that shouldn't clash, or referencing a particular instance of StoriiiesViewer
    * @readonly
@@ -261,7 +261,7 @@ export default class StoriiiesViewer {
 
     this.pointOfInterestSvgUrl = config.pointOfInterestSvgUrl;
 
-    this.showFullscreenButton = config.showFullscreenButton 
+    this.showFullscreenButton = config.showFullscreenButton ?? false;
 
     // Throw if the required config is missing and halt instantiation
     if (!this.containerElement || !this.manifestUrl) {
@@ -312,7 +312,6 @@ export default class StoriiiesViewer {
     // replacing trailing slash and/or info.json if present
     return serviceID.replace(/\/?(?:info\.json)?$/, "/info.json");
   }
-
 
   /**
    * Load the manifest and extract the label, canvases and annotation pages
@@ -936,7 +935,9 @@ export default class StoriiiesViewer {
 
     fullscreenToggleEl.addEventListener("click", () => {
       if (this.isFullscreen) {
-        document.exitFullscreen();
+        document.exitFullscreen().catch(() => {
+          this.#logger("fullscreen-exit-err");
+        });
       } else {
         this.containerElement?.requestFullscreen().catch(() => {
           this.#logger("fullscreen-err");
